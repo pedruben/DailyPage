@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DailyPage Diary</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f4ee;
+      --panel: #fffaf2;
+      --text: #24211d;
+      --muted: #756f66;
+      --line: #ded5c7;
+      --accent: #6d5dfc;
+      --accent-soft: #ece9ff;
+      --danger: #b93b3b;
+      --shadow: 0 16px 40px rgba(42, 34, 23, .08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --panel: #211f1b;
+        --text: #f2eadf;
+        --muted: #aea699;
+        --line: #3a352e;
+        --accent: #9f95ff;
+        --accent-soft: #302c52;
+        --danger: #ff8a8a;
+        --shadow: 0 16px 40px rgba(0, 0, 0, .25);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(109, 93, 252, .12), transparent 32rem), var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    h1, h2, h3 { margin: 0; line-height: 1.1; }
+    h1 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.06em; }
+    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+    h3 { font-size: 1rem; }
+    p { color: var(--muted); margin: .4rem 0 0; }
+
+    .tabs, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      padding: 10px 14px;
+    }
+
+    button { cursor: pointer; transition: .18s ease; }
+    button:hover { transform: translateY(-1px); border-color: var(--accent); }
+    button.primary, button.active { background: var(--accent); color: white; border-color: var(--accent); }
+    button.ghost { background: transparent; }
+    button.danger { color: var(--danger); }
+
+    input, select { width: 100%; border-radius: 14px; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: .85rem; }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    form { display: grid; gap: 10px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
+    .triple { display: grid; grid-template-columns: 1fr 1fr 110px; gap: 8px; }
+
+    .items { display: grid; gap: 10px; }
+    .item {
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 80%, var(--bg));
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .item-top, .actions, .metric-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); }
+    .empty { border: 1px dashed var(--line); border-radius: 18px; padding: 18px; text-align: center; }
+    .history { max-height: 180px; overflow: auto; display: grid; gap: 6px; font-size: .88rem; }
+    .tracker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+    .metric-line { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+
+    @media (max-width: 900px) {
+      header, .grid, .tracker-grid { grid-template-columns: 1fr; display: grid; align-items: stretch; }
+      .triple, .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>DailyPage</h1>
+        <p>A private local diary for daily habits, hobbies, and long-running tasks.</p>
+      </div>
+      <nav class="tabs" aria-label="Main tabs">
+        <button class="tab-button active" data-tab="diary">Diary</button>
+        <button class="tab-button" data-tab="tracker">Tracker</button>
+      </nav>
+    </header>
+
+    <section id="diary" class="tab active">
+      <div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Daily tasks</h2>
+              <p>Reset every new day and keep dated history.</p>
+            </div>
+            <span class="pill" id="todayLabel"></span>
+          </div>
+          <form id="dailyForm">
+            <div class="row">
+              <label>Name<input name="name" required placeholder="Meditation"></label>
+              <label>Type<select name="type"><option value="boolean">True / false</option><option value="number">Numeric</option></select></label>
+            </div>
+            <label>Unit<input name="unit" placeholder="lessons, minutes, pages"></label>
+            <button class="primary">Add daily entry</button>
+          </form>
+          <div id="dailyItems" class="items"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Projects</h2>
+              <p>Track books, series, movies, or any topic value.</p>
+            </div>
+          </div>
+          <form id="projectForm">
+            <div class="triple">
+              <label>Topic<input name="topic" required placeholder="Books"></label>
+              <label>Name<input name="name" required placeholder="Dune"></label>
+              <label>Type<select name="type"><option value="number">Numeric</option><option value="boolean">True / false</option></select></label>
+            </div>
+            <label>Unit<input name="unit" placeholder="pages, episodes, minutes"></label>
+            <button class="primary">Add project</button>
+          </form>
+          <div id="projectItems" class="items"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Tasks</h2>
+              <p>Persistent to-dos that enter history when finished.</p>
+            </div>
+          </div>
+          <form id="taskForm">
+            <div class="row">
+              <label>Name<input name="name" required placeholder="File taxes"></label>
+              <label>Type<select name="type"><option value="boolean">True / false</option><option value="number">Numeric</option></select></label>
+            </div>
+            <label>Unit<input name="unit" placeholder="steps, hours"></label>
+            <button class="primary">Add task</button>
+          </form>
+          <div id="taskItems" class="items"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tracker" class="tab">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Readout</h2>
+            <p>Average completed value per day, grouped by daily, hobby topic, and task.</p>
+          </div>
+          <div class="filters">
+            <select id="trackerFilter" aria-label="Filter tracker"></select>
+            <button id="exportButton" class="ghost" type="button">Export JSON</button>
+            <button id="clearButton" class="ghost danger" type="button">Clear all</button>
+          </div>
+        </div>
+        <div id="trackerItems" class="tracker-grid"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'dailyPage.diary.v1';
+    const today = () => new Date().toISOString().slice(0, 10);
+    const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+    const blankState = () => ({ lastDate: today(), daily: [], projects: [], tasks: [], history: [] });
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || blankState();
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function display(value) { return Number.isInteger(value) ? String(value) : Number(value).toFixed(2).replace(/\.00$/, ''); }
+    function numericValue(entry) { return entry.type === 'boolean' ? (entry.value ? 1 : 0) : Number(entry.value || 0); }
+    function addHistory(entry, area, value = entry.value) {
+      state.history.push({ id: uid(), date: today(), area, topic: entry.topic || area, name: entry.name, type: entry.type, unit: entry.unit || (entry.type === 'boolean' ? 'done' : 'units'), value });
+    }
+    function rolloverDaily() {
+      if (state.lastDate === today()) return;
+      state.daily.forEach(item => { item.value = item.type === 'boolean' ? false : 0; });
+      state.lastDate = today();
+      save();
+    }
+
+    function addEntry(collection, data) {
+      state[collection].push({ id: uid(), value: data.type === 'boolean' ? false : 0, ...data });
+      save(); render();
+    }
+
+    function updateValue(collection, id, rawValue) {
+      const item = state[collection].find(entry => entry.id === id);
+      item.value = item.type === 'boolean' ? rawValue : Number(rawValue || 0);
+      if (collection !== 'tasks') addHistory(item, collection === 'projects' ? item.topic : 'Daily');
+      save(); render();
+    }
+
+    function completeTask(id) {
+      const item = state.tasks.find(entry => entry.id === id);
+      addHistory(item, 'Tasks', item.type === 'boolean' ? true : item.value);
+      state.tasks = state.tasks.filter(entry => entry.id !== id);
+      save(); render();
+    }
+
+    function removeEntry(collection, id) {
+      state[collection] = state[collection].filter(entry => entry.id !== id);
+      save(); render();
+    }
+
+    function entryCard(collection, item) {
+      const control = item.type === 'boolean'
+        ? `<button class="${item.value ? 'primary' : 'ghost'}" data-action="toggle" data-collection="${collection}" data-id="${item.id}">${item.value ? 'Done' : 'Mark done'}</button>`
+        : `<input type="number" step="any" value="${item.value}" data-action="number" data-collection="${collection}" data-id="${item.id}" aria-label="${item.name} value">`;
+      return `<div class="item">
+        <div class="item-top"><strong>${item.name}</strong><span class="pill">${item.topic || collection}</span></div>
+        <div class="muted">${display(numericValue(item))} ${item.unit || (item.type === 'boolean' ? 'done' : 'units')}</div>
+        <div class="actions">${control}${collection === 'tasks' ? `<button class="primary" data-action="complete" data-id="${item.id}">Finish</button>` : ''}<button class="ghost danger" data-action="delete" data-collection="${collection}" data-id="${item.id}">Delete</button></div>
+      </div>`;
+    }
+
+    function renderCollection(id, collection) {
+      const el = document.getElementById(id);
+      el.innerHTML = state[collection].length ? state[collection].map(item => entryCard(collection, item)).join('') : '<div class="empty muted">Nothing here yet.</div>';
+    }
+
+    function renderTracker() {
+      const filter = document.getElementById('trackerFilter');
+      const topics = ['All', ...new Set(state.history.map(row => row.topic))];
+      filter.innerHTML = topics.map(topic => `<option ${filter.value === topic ? 'selected' : ''}>${topic}</option>`).join('');
+      const selected = filter.value || 'All';
+      const rows = state.history.filter(row => selected === 'All' || row.topic === selected);
+      const groups = rows.reduce((map, row) => {
+        const key = `${row.topic}::${row.name}::${row.unit}`;
+        map[key] ||= { ...row, total: 0, days: new Set() };
+        map[key].total += row.type === 'boolean' ? (row.value ? 1 : 0) : Number(row.value || 0);
+        map[key].days.add(row.date);
+        return map;
+      }, {});
+      const cards = Object.values(groups).map(group => {
+        const average = group.days.size ? group.total / group.days.size : 0;
+        return `<div class="item">
+          <div class="item-top"><strong>${group.name}</strong><span class="pill">${group.topic}</span></div>
+          <div class="metric-line"><span>Total</span><strong>${display(group.total)} ${group.unit}</strong></div>
+          <div class="metric-line"><span>Per day</span><strong>${display(average)} ${group.unit}/day</strong></div>
+          <div class="metric-line"><span>Days tracked</span><strong>${group.days.size}</strong></div>
+        </div>`;
+      }).join('');
+      document.getElementById('trackerItems').innerHTML = cards || '<div class="empty muted">Complete or update entries to build your tracker.</div>';
+    }
+
+    function render() {
+      rolloverDaily();
+      document.getElementById('todayLabel').textContent = today();
+      renderCollection('dailyItems', 'daily');
+      renderCollection('projectItems', 'projects');
+      renderCollection('taskItems', 'tasks');
+      renderTracker();
+    }
+
+    document.querySelectorAll('.tab-button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-button, .tab').forEach(el => el.classList.remove('active'));
+      button.classList.add('active');
+      document.getElementById(button.dataset.tab).classList.add('active');
+    }));
+
+    document.getElementById('dailyForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      addEntry('daily', data); event.target.reset();
+    });
+    document.getElementById('projectForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      addEntry('projects', data); event.target.reset();
+    });
+    document.getElementById('taskForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      addEntry('tasks', data); event.target.reset();
+    });
+
+    document.body.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      if (button.dataset.action === 'toggle') {
+        const item = state[button.dataset.collection].find(entry => entry.id === button.dataset.id);
+        updateValue(button.dataset.collection, button.dataset.id, !item.value);
+      }
+      if (button.dataset.action === 'complete') completeTask(button.dataset.id);
+      if (button.dataset.action === 'delete') removeEntry(button.dataset.collection, button.dataset.id);
+    });
+    document.body.addEventListener('change', event => {
+      if (event.target.dataset.action === 'number') updateValue(event.target.dataset.collection, event.target.dataset.id, event.target.value);
+    });
+    document.getElementById('trackerFilter').addEventListener('change', renderTracker);
+    document.getElementById('exportButton').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `dailypage-${today()}.json` });
+      link.click(); URL.revokeObjectURL(link.href);
+    });
+    document.getElementById('clearButton').addEventListener('click', () => {
+      if (confirm('Clear all diary data from this browser?')) { state = blankState(); save(); render(); }
+    });
+
+    rolloverDaily();
+    save();
+    render();
+  </script>
+</body>
+</html>
